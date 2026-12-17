@@ -1,0 +1,117 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rendez-vous beauté</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet"><style>
+:root{--bg:#fefaf6;--soft:#f4e8dd;--card:#fff;--ink:#221a16;--mut:#6b5a50;--line:#e6d7ca;--acc:#8b4528;--on:#fff;color-scheme:light}
+:root[data-theme=dark]{--bg:#0f0c0b;--soft:#241c17;--card:#191411;--ink:#f8f1ea;--mut:#bfb0a5;--line:#382e27;--acc:#f0c48a;--on:#24170c;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#3b1d12,#8b4528 60%,#c98d5a);color:#fff;padding:36px max(18px,calc(50% - 480px))}h1,h2,h3{font-family:'Playfair Display',Georgia,serif;line-height:1.2}h1{font-size:clamp(30px,6vw,46px);margin:0}header p{margin:8px 0 0}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;background:var(--soft);padding:8px max(10px,calc(50% - 480px))}nav button{white-space:nowrap}
+main{max-width:980px;margin:auto;padding:10px 16px 60px}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px}
+input,select,textarea{width:100%;margin:4px 0 10px}button{cursor:pointer;margin:2px;font-weight:600;transition:transform .15s}button:hover{transform:translateY(-1px);border-color:var(--acc)}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}button:disabled{opacity:.5}
+.pri,[aria-current=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0;overflow-wrap:anywhere;box-shadow:0 6px 20px #3b1d1210}.grid .card{margin:0}
+.av{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--acc);color:var(--on);font:600 22px 'Playfair Display',serif;margin-right:8px;vertical-align:middle}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}
+.badge{background:var(--soft);color:var(--acc);border-radius:99px;padding:2px 10px;font-size:13px}
+#fil .moi{margin-left:18%;background:var(--soft)}#fil .lui{margin-right:18%}
+#msg{position:fixed;left:0;right:0;bottom:0;background:var(--acc);color:var(--on);text-align:center;font-weight:600}#msg:empty{display:none}
+.cover{height:190px;border-radius:16px;background:linear-gradient(120deg,#8a6038,#d5ac73,#5b2d42) center/cover}.big{width:100px;height:100px;border-radius:50%;object-fit:cover;margin:-50px 0 0 14px;border:4px solid var(--bg)}.photo{width:100%;max-height:360px;object-fit:cover;border-radius:12px}
+header{background:var(--soft);color:var(--ink);padding:14px max(16px,calc(50% - 600px));font:600 22px 'Playfair Display',serif}nav{border-bottom:1px solid var(--line)}main{max-width:1232px}
+.hero{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:22px;overflow:hidden;margin-top:14px}.hero>div:first-child{padding:44px 24px}.hero h2{font-size:clamp(32px,4.5vw,46px);margin:8px 0}
+.ph{position:relative;background:linear-gradient(135deg,#6e4a36,#c99673);min-height:220px;overflow:hidden}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.k{color:var(--acc);font-size:12px;font-weight:600;letter-spacing:.1em;margin:34px 0 0}h2{font-size:30px;margin:4px 0 16px}
+.srv{display:flex;align-items:center;gap:14px;text-align:left;padding:16px;margin:0}.srv .ph{width:56px;height:56px;min-height:0;border-radius:50%;flex:none}.srv i{margin-left:auto;font-style:normal;color:var(--acc)}
+.style{padding:0;margin:0;overflow:hidden}.style .ph{aspect-ratio:281/142;min-height:0}.ph i{position:absolute;inset:0;background:center/cover no-repeat}.style .line{border:0;padding:12px 14px}
+.hero form{display:flex;gap:8px;background:none;border:0;box-shadow:none;padding:0}.hero form input{margin:0}
+footer{background:var(--soft);text-align:center;padding:28px 16px;color:var(--mut)}@media(max-width:700px){.hero{grid-template-columns:1fr}}
+</style></head><body><header><b>Rendez-vous beauté</b></header><nav id="nav"></nav><main id="app">Chargement…</main><footer><b>Rendez-vous beauté</b><br>Coiffure · Soins · Réservation à Kinshasa</footer><div id="msg" role="status"></div>
+<script>
+const U='https://kshdabsjvhgpprnqqucb.supabase.co',K='sb_publishable_ut2MAvow_pPgQgDnKWv1Yg_3AimHtlz';
+const $=s=>document.querySelector(s),e=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let S=null,me=null,view='Accueil',cherche='',fiche=null,peer=null,recovery=false;
+const say=m=>{const fr={'Invalid login credentials':'E-mail ou mot de passe incorrect','Email not confirmed':'Confirmez d’abord votre e-mail','User already registered':'Cet e-mail a déjà un compte','Failed to fetch':'Pas de connexion au serveur. Vérifiez Internet.','email rate limit exceeded':'Trop d’e-mails envoyés. Réessayez plus tard.'};$('#msg').textContent=fr[m]||m;setTimeout(()=>$('#msg').textContent='',5000)};
+async function call(path,method='GET',body){const r=await fetch(U+path,{method,headers:{apikey:K,'Content-Type':'application/json',...(S&&{Authorization:'Bearer '+S.access_token})},body:body&&JSON.stringify(body)});const t=await r.text(),d=t?JSON.parse(t):null;if(!r.ok)throw Error(d?.msg||d?.message||d?.error_description||r.status);return d}
+const db=(p,m,b)=>call('/rest/v1/'+p,m,b);
+function keep(d){S=d;try{d?localStorage.setItem('session',JSON.stringify(d)):localStorage.removeItem('session')}catch(x){}}
+async function start(){try{document.documentElement.dataset.theme=localStorage.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(x){}const h=new URLSearchParams(location.hash.slice(1));if(h.get('error'))say('Ce lien a expiré ou n’est plus valide');
+try{let t=h.get('refresh_token');recovery=h.get('type')=='recovery';if(!t)t=JSON.parse(localStorage.getItem('session'))?.refresh_token;if(t)keep(await call('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:t}))}catch(x){keep(null)}
+history.replaceState(null,'',location.pathname);await go(recovery?'Nouveau mot de passe':'Accueil')}
+async function go(v){view=v;try{me=S?(await db('profils?id=eq.'+S.user.id))[0]:null;await render()}catch(x){$('#app').innerHTML='<p>Chargement impossible : '+e(x.message)+'</p>'}}
+const field=(n,l,type='text',v='',req='required')=>`<label>${l}<input name="${n}" type="${type}" value="${e(v)}" ${req} ${type=='password'?'minlength="8"':''}></label>`;
+const form=(id,inner,btn,arg='')=>`<form class="card" data-f="${id}" data-i="${arg}">${inner}<button class="pri">${btn}</button></form>`;
+const btn=(a,l,i='')=>`<button type="button" data-a="${a}" data-i="${i}">${l}</button>`;
+const cards=(a,f,vide)=>a.map(x=>`<div class="card">${f(x)}</div>`).join('')||`<p>${vide}</p>`;
+async function render(){const pro=me&&me.role!='client';
+const tabs=me?['Accueil','Salons','Rendez-vous','Chat','Notifications','Profil','Aide']:['Accueil','Salons','Compte'];
+$('#nav').innerHTML=tabs.map(t=>`<button data-a="go" data-i="${t}" aria-current="${t==view}">${t}</button>`).join('')+btn('theme','Thème');
+let h=`<h2>${view}</h2>`;
+if(view=='Accueil'){const sv=await db('services').catch(()=>[]);const ph=f=>`<i data-n="${f}"></i>`;
+const styles=['Dégradé court','Tresses collées','Boucles naturelles','Carré court','Vanilles','Chignon tressé'];
+h=`<section class="hero"><div><p class="k">RÉSERVATION EN LIGNE</p><h2>Votre prochain rendez-vous beauté.</h2><p>Trouvez un salon ou un professionnel de la coiffure et découvrez les soins qui vous conviennent.</p>${form('cherche','<input name="q" placeholder="Rechercher un salon ou un(e) coiffeur(se)" aria-label="Rechercher">','Rechercher')}</div><div class="ph">${ph('hero')}</div></section>
+<p class="k">LES SERVICES</p><h2>De quoi avez-vous envie ?</h2><div class="grid">${[['Cheveux','Coupes et coiffures','cheveux'],['Ongles','Soins des ongles','ongles'],['Soin du visage','Soins pour la peau','visage']].map(c=>`<button class="card srv" data-a="cherche" data-i="${c[0]=='Cheveux'?'':c[0].split(' ').pop()}"><span class="ph">${ph(c[2])}</span><span>${c[0]}<br><small>${c[1]}</small></span><i>→</i></button>`).join('')}</div>
+<p class="k">LE CATALOGUE</p><h2>Explorer les coiffures</h2><div class="grid">${styles.map((n,i)=>{const px=sv.filter(v=>v.nom.toLowerCase().includes(n.toLowerCase())).map(v=>v.prix);return `<div class="card style"><div class="ph">${ph('coiffure-'+(i+1))}</div><div class="line"><span><b>${n}</b><br><small>${px.length?'dès '+Math.min(...px).toLocaleString('fr-FR')+' FC':'Prix selon le salon'}</small></span>${btn('cherche','Réserver',px.length?n:'')}</div></div>`}).join('')}</div>`}
+else if(view=='Compte')h+='<h3>Se connecter</h3>'+form('login',field('email','E-mail','email')+field('password','Mot de passe','password'),'Se connecter')+btn('forgot','Mot de passe oublié ?')+'<h3>Créer un compte</h3>'+form('signup',field('nom','Nom complet ou nom du salon')+field('commune','Commune')+`<label>Type de compte<select name="role"><option value="client">Client</option><option value="coiffeur">Coiffeur indépendant</option><option value="salon">Salon de coiffure</option></select></label>`+field('email','E-mail','email')+field('password','Mot de passe (8 caractères minimum)','password'),'Créer mon compte');
+else if(view=='Nouveau mot de passe')h+=form('newpass',field('password','Nouveau mot de passe','password'),'Enregistrer');
+else if(view=='Salons'){const[p,s,a]=await Promise.all([db('profils?role=neq.client&order=nom'),db('services?order=prix'),db('avis?select=pro_id,note,texte')]);
+h+='<input id="q" placeholder="Chercher un salon, une commune ou un service" aria-label="Chercher"><div class="grid">'+cards(p,x=>{const n=a.filter(v=>v.pro_id==x.id);return `<span class="av">${e(x.nom[0])}</span><b>${e(x.nom)}</b> · ${e(x.commune)}<br>${n.length?'★ '+(n.reduce((t,v)=>t+v.note,0)/n.length).toFixed(1)+' ('+n.length+' avis)':'Pas encore d’avis'}<p>${e(x.bio)}</p>${n.filter(v=>v.texte).slice(-3).map(v=>`<p>« ${e(v.texte)} »</p>`).join('')}${s.filter(v=>v.pro_id==x.id).map(v=>`<div class="line"><span>${e(v.nom)}<br><b>${v.prix.toLocaleString('fr-FR')} FC</b>${v.domicile?' · domicile':''}</span>${me?.role=='client'?btn('book','Réserver',v.id):''}</div>`).join('')}${btn('fiche','Voir le profil',x.id)}${me&&me.id!=x.id?btn('talk','Contacter',x.id):me?'':btn('go','Se connecter pour réserver','Compte')}`},'Aucun salon inscrit pour le moment.')+'</div>'}
+else if(view=='Fiche'){const[[x],s,a,po,gens]=await Promise.all([db('profils?id=eq.'+fiche),db('services?order=prix&pro_id=eq.'+fiche),db('avis?pro_id=eq.'+fiche),db('posts?select=*,likes(user_id),commentaires(id,user_id,texte)&commentaires.order=id&order=id.desc&pro_id=eq.'+fiche),db('profils?select=id,nom')]);const qui=i=>e(gens.find(g=>g.id==i)?.nom||'Client');const mine=me?.id==x.id;
+h=btn('go','← Salons','Salons')+`<div class="cover" ${x.couverture?`style="background-image:url('${e(x.couverture)}')"`:''}></div>${x.avatar?`<img class="big" src="${e(x.avatar)}" alt="">`:`<span class="av big">${e(x.nom[0])}</span>`}<h2>${e(x.nom)}</h2><p>${e(x.commune)}${a.length?' · ★ '+(a.reduce((t,v)=>t+v.note,0)/a.length).toFixed(1)+' ('+a.length+' avis)':''}</p>
+${mine?btn('photo','Changer la couverture','couverture')+btn('photo','Changer l’avatar','avatar')+btn('go','Modifier le profil et les services','Profil')+form('post',field('texte','Partager une actualité')+'<label>Photo (facultatif)<input type="file" name="img" accept="image/*"></label><label>Vidéo MP4 ou WebM, 20 Mo maximum (facultatif)<input type="file" name="video" accept="video/mp4,video/webm"></label>','Publier'):me?btn('talk','Contacter',x.id):btn('go','Se connecter pour réserver','Compte')}
+<div class="card"><h3>À propos</h3><p>${e(x.bio)||'Pas encore de présentation.'}</p><p>${e(x.adresse)}</p><p style="white-space:pre-line">${e(x.horaires)}</p></div>
+<div class="card"><h3>Services et tarifs</h3>${s.map(v=>`<div class="line"><span>${e(v.nom)}<br><b>${v.prix.toLocaleString('fr-FR')} FC</b>${v.domicile?' · domicile':''}</span>${me?.role=='client'?btn('book','Réserver',v.id):''}</div>`).join('')||'<p>Aucun service.</p>'}</div>
+<h3>Fil d’actualités</h3>${cards(po,v=>`<p>${e(v.texte)}</p>${v.img?`<img class="photo" src="${e(v.img)}" alt="">`:''}${v.video?`<video class="photo" src="${e(v.video)}" controls preload="none" playsinline></video><small>La vidéo consomme vos données. </small>`:''}<div>${btn('like',(v.likes.some(l=>l.user_id==me?.id)?'♥ ':'♡ ')+v.likes.length+' J’aime',v.id)}</div>${v.commentaires.map(c=>`<div class="line"><span><b>${qui(c.user_id)}</b> : ${e(c.texte)}</span>${c.user_id==me?.id?btn('uncom','×',c.id):''}</div>`).join('')}${me?form('com',field('texte','Votre commentaire'),'Commenter',v.id):''}<small>${new Date(v.cree_le).toLocaleDateString('fr-FR')}</small> ${mine?btn('unpost','Supprimer',v.id):''}`,'Aucune publication.')}
+<h3>Avis</h3>${cards(a,v=>`${'★'.repeat(v.note)}<br>${e(v.texte)}`,'Pas encore d’avis.')}`}
+else if(view=='Rendez-vous'){const[r,p,a]=await Promise.all([db('rdv?order=date_rdv'),db('profils'),db('avis?select=rdv_id')]);const nom=i=>e(p.find(x=>x.id==i)?.nom);
+h+=cards(r,x=>{const mine=x.pro_id==me.id,open=['en attente','confirmé'].includes(x.statut),set=(s,l)=>btn('statut',l,x.id+'|'+s);return `<b>${e(x.libelle)}</b> · ${x.prix} FC · <span class="badge">${x.statut}</span><br>${new Date(x.date_rdv).toLocaleString('fr-FR')} · ${e(x.lieu)}<br>${mine?'Client : '+nom(x.client_id):'Chez : '+nom(x.pro_id)}<br>${mine&&x.statut=='en attente'?set('confirmé','Accepter')+set('refusé','Refuser'):''}${mine&&x.statut=='confirmé'?set('terminé','Terminé'):''}${open&&(!mine||x.statut=='confirmé')?set('annulé','Annuler'):''}${btn('talk','Écrire',mine?x.client_id:x.pro_id)}${!mine&&x.statut=='terminé'&&!a.some(v=>v.rdv_id==x.id)?form('avis','<label>Note sur 5<select name="note"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>'+field('texte','Commentaire','text','',''),'Noter',x.id):''}`},'Aucun rendez-vous.')}
+else if(view=='Chat'){const[m,p]=await Promise.all([db('chat?order=id'),db('profils')]);const nom=i=>e(p.find(x=>x.id==i)?.nom);const ids=[...new Set(m.map(x=>x.de==me.id?x.a:x.de).concat(peer?[peer]:[]))];
+h+=ids.map(i=>`<button data-a="talk" data-i="${i}" aria-current="${i==peer}">${nom(i)}</button>`).join('')||'<p>Contactez un salon pour commencer.</p>';
+if(peer)h+=`<div id="fil">${fil(m)}</div>`+form('chat',field('texte','Message'),'Envoyer')}
+else if(view=='Notifications'){const n=await db('notifs?order=id.desc');h+=cards(n,x=>`${e(x.texte)}<br><small>${new Date(x.cree_le).toLocaleString('fr-FR')}</small> ${btn('seen','Effacer',x.id)}`,'Aucune notification.')}
+else if(view=='Profil'){h+=form('profil',field('nom','Nom','text',me.nom)+field('commune','Commune','text',me.commune)+field('bio','Présentation','text',me.bio,'')+(pro?field('adresse','Adresse et repère','text',me.adresse,'')+`<label>Horaires<textarea name="horaires" rows="3">${e(me.horaires)}</textarea></label>`:''),'Enregistrer')+(pro?btn('fiche','Voir ma fiche',me.id):'')+btn('logout','Se déconnecter');
+if(pro){const s=await db('services?pro_id=eq.'+me.id);h+='<h3>Mes services</h3>'+cards(s,x=>`${e(x.nom)} · ${x.prix} FC ${btn('drop','Retirer',x.id)}`,'Ajoutez votre premier service.')+form('service',field('nom','Service')+field('prix','Prix en FC','number')+'<label><input type="checkbox" name="domicile" style="width:auto"> Possible à domicile</label><br>','Ajouter')}}
+else h+=form('aide',field('texte','Décrivez le problème ou votre suggestion'),'Envoyer à l’assistance');
+$('#app').innerHTML=h;if(view=='Accueil')photos();if(view=='Salons'&&cherche){const q=$('#q');q.value=cherche;q.dispatchEvent(new Event('input',{bubbles:true}));cherche=''}}
+const fil=m=>m.filter(x=>x.de==peer||x.a==peer).map(x=>`<div class="card ${x.de==me.id?'moi':'lui'}"><small>${x.de==me.id?'Vous':'Reçu'}</small><br>${e(x.texte)}</div>`).join('');
+setInterval(async()=>{if(view=='Chat'&&peer&&S&&$('#fil'))try{$('#fil').innerHTML=fil(await db('chat?order=id'))}catch(x){}},8000);
+setInterval(async()=>{if(S)try{keep(await call('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:S.refresh_token}))}catch(x){}},3e6);
+document.addEventListener('click',async ev=>{const t=ev.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,i=t.dataset.i;try{
+if(a=='go')await go(i);
+else if(a=='fiche'){fiche=i;await go('Fiche')}
+else if(a=='unpost'){const[o]=await db('posts?select=video&id=eq.'+i);await db('posts?id=eq.'+i,'DELETE');if(o?.video)await call('/storage/v1/object/videos/'+o.video.split('/public/videos/')[1],'DELETE').catch(()=>{});await go(view)}
+else if(a=='photo'){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{try{await db('profils?id=eq.'+me.id,'PATCH',{[i]:await reduire(f.files[0],i=='avatar'?300:900)});await go(view)}catch(x){say(x.message)}};f.click()}
+else if(a=='like'){if(!me)return go('Compte');const d=await db('likes?post_id=eq.'+i+'&user_id=eq.'+me.id);await(d.length?db('likes?post_id=eq.'+i+'&user_id=eq.'+me.id,'DELETE'):db('likes','POST',{post_id:+i}));await go(view)}
+else if(a=='uncom'){await db('commentaires?id=eq.'+i,'DELETE');await go(view)}
+else if(a=='cherche'){cherche=i;await go('Salons')}
+else if(a=='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark';try{localStorage.theme=r.dataset.theme}catch(x){}}
+else if(a=='logout'){await call('/auth/v1/logout','POST').catch(()=>{});keep(null);peer=null;await go('Compte')}
+else if(a=='talk'){if(!me)return go('Compte');peer=i;await go('Chat')}
+else if(a=='book'){$('#app').innerHTML='<h2>Réserver</h2>'+form('book',field('date','Date et heure','datetime-local')+field('lieu','Au salon, ou commune et repère à domicile'),'Envoyer la demande',i)+btn('go','Retour','Salons')+'<p>Paiement sur place, après le service.</p>'}
+else if(a=='statut'){const[id,s]=i.split('|');await db('rdv?id=eq.'+id,'PATCH',{statut:s});await go(view)}
+else if(a=='seen'){await db('notifs?id=eq.'+i,'DELETE');await go(view)}
+else if(a=='drop'){await db('services?id=eq.'+i,'DELETE');await go(view)}
+else if(a=='forgot'){const m=$('[data-f=login] [name=email]').value;if(!m)return say('Écrivez d’abord votre e-mail');await call('/auth/v1/recover?redirect_to='+encodeURIComponent(location.href),'POST',{email:m});say('Si ce compte existe, un e-mail a été envoyé')}
+}catch(x){say(x.message)}});
+document.addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,v=Object.fromEntries(new FormData(f)),k=f.dataset.f,i=f.dataset.i,b=f.querySelector('.pri');b.disabled=true;try{
+if(k=='login'){keep(await call('/auth/v1/token?grant_type=password','POST',v));await go('Salons')}
+else if(k=='signup'){const{email,password,...data}=v;const d=await call('/auth/v1/signup?redirect_to='+encodeURIComponent(location.href),'POST',{email,password,data});if(d.access_token){keep(d);await go('Profil')}else{f.reset();say('Vérifiez votre e-mail pour confirmer le compte')}}
+else if(k=='newpass'){await call('/auth/v1/user','PUT',v);say('Mot de passe modifié');await go('Salons')}
+else if(k=='book'){await db('rdv','POST',{service_id:+i,date_rdv:new Date(v.date).toISOString(),lieu:v.lieu});say('Demande envoyée');await go('Rendez-vous')}
+else if(k=='post'){const g=f.querySelector('[type=file]').files[0];const w=f.querySelector('[name=video]').files[0];let video='';
+if(w){if(w.size>20971520||!['video/mp4','video/webm'].includes(w.type))throw Error('Vidéo MP4 ou WebM de 20 Mo maximum');say('Envoi de la vidéo…');const path=me.id+'/'+crypto.randomUUID()+(w.type=='video/mp4'?'.mp4':'.webm');const up=await fetch(U+'/storage/v1/object/videos/'+path,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+S.access_token,'Content-Type':w.type},body:w});if(!up.ok)throw Error('Envoi de la vidéo refusé');video=U+'/storage/v1/object/public/videos/'+path}
+await db('posts','POST',{texte:v.texte,img:g?await reduire(g,900):'',video});await go(view)}
+else if(k=='cherche'){cherche=v.q;await go('Salons')}
+else if(k=='com'){await db('commentaires','POST',{post_id:+i,texte:v.texte});await go(view)}
+else if(k=='avis'){await db('avis','POST',{rdv_id:+i,note:+v.note,texte:v.texte});await go(view)}
+else if(k=='chat'){await db('chat','POST',{a:peer,texte:v.texte});await go('Chat')}
+else if(k=='profil'){await db('profils?id=eq.'+me.id,'PATCH',v);say('Profil enregistré');await go(view)}
+else if(k=='service'){await db('services','POST',{nom:v.nom,prix:+v.prix,domicile:!!v.domicile});await go(view)}
+else{await db('signalements','POST',v);f.reset();say('Merci, message envoyé')}
+}catch(x){say(x.message)}b.disabled=false});
+document.addEventListener('input',ev=>{if(ev.target.id=='q'){const q=ev.target.value.toLowerCase();document.querySelectorAll('.grid>.card').forEach(c=>c.hidden=!c.textContent.toLowerCase().includes(q))}});
+async function reduire(file,max){const im=await createImageBitmap(file),k=Math.min(1,max/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}
+const IMG={},CROP={2:[47.78,52.36],3:[85.19,52.36],4:[10.38,72.02],5:[47.78,72.02],6:[85.19,72.02]};
+function poser(){document.querySelectorAll('[data-n]').forEach(el=>{const n=el.dataset.n,c=CROP[n.split('-')[1]];if(IMG[n])el.style.backgroundImage=`url(${IMG[n]})`;else if(c&&IMG.planche){el.style.backgroundImage=`url(${IMG.planche})`;el.style.backgroundSize='381.1% auto';el.style.backgroundPosition=c[0]+'% '+c[1]+'%'}})}
+async function photos(){poser();for(const q of ['neq.planche','eq.planche']){if(q=='eq.planche'?IMG.planche:IMG.hero)continue;try{(await db('images?nom='+q)).forEach(o=>IMG[o.nom]=o.data);poser()}catch(x){}}}
+start();
+</script></body></html>
